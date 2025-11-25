@@ -19,7 +19,10 @@ excel.Visible = False
 excel.DisplayAlerts = False
 
 
-for file in files:
+
+# 仅处理第一个文件用于测试
+if files:
+    file = files[0]
     file_path = os.path.join(source_dir, file)
     wb = excel.Workbooks.Open(file_path)
     # 筛选目标工作表
@@ -30,6 +33,15 @@ for file in files:
         # 复制目标工作表到临时工作簿
         for sheet in target_sheets:
             sheet.Copy(Before=temp_wb.Sheets(1))
+        # 设置每个目标工作表横向一页
+        for s in temp_wb.Sheets:
+            if s.Name in sheet_names:
+                try:
+                    s.PageSetup.FitToPagesWide = 1
+                    s.PageSetup.FitToPagesTall = False  # 不限制纵向页数
+                    s.PageSetup.Zoom = False  # 自动缩放横向适应一页
+                except Exception:
+                    pass
         # 删除临时工作簿默认的工作表
         for s in list(temp_wb.Sheets):
             if s.Name not in sheet_names:
@@ -44,4 +56,4 @@ for file in files:
     wb.Close(False)
 
 excel.Quit()
-print("全部转换完成！")
+print("测试完成，仅处理一个文件！")
